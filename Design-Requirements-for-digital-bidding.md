@@ -54,10 +54,10 @@ Optional parameters: `success`, `error`
 6. If `AuctionEnd` = 1, redirect to `end.html`
 
 ## bidding/submit.php (UXREQ#3)
-Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`
+Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, bidvalue
 
 1. If the required parameters are missing, redirect to `item.php?error=1`
-2. If bid amount is not a positive integer, redirect to `item.php?error=1`
+2. If `bidvalue` is not a positive integer, redirect to `item.php?error=1`
 3. If GENQY#3 fails or does not return any values, redirect to `item.php?error=1`
 4. If GENQY#4 fails or does not return any values, redirect to `item.php?error=2`
 5. If GENQY#5 fails, redirect to `item.php?error=3`
@@ -83,9 +83,9 @@ Replace `$artistid` with the ArtistId
 
 Replace `$merchid` with the MerchId
 
-Replace `$bidamount` with dollar value of submitted bid
+Replace `$bidvalue` with the bid value
 
-    SELECT `ArtistID`,`MerchID` FROM `merchandise` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidamount;
+    SELECT `ArtistID`,`MerchID` FROM `merchandise` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidvalue;
 
 ## Check if bidder exists (GENQY#4)
 Replace `$biddernumber` with the bidder number
@@ -101,7 +101,9 @@ Replace `$artistid` with the ArtistId
 
 Replace `$merchid` with the MerchId
 
-    INSERT INTO `bidders` (`name`, `bidderno`, `ArtistID`, `MerchID`) VALUES ( $name, $biddernumber, $artistid, $merchid );
+Replace `$bidvalue` with the bid value
+
+    INSERT INTO `bidders` (`name`, `value`, `bidderno`, `ArtistID`, `MerchID`) VALUES ( $name, $bidvalue, $biddernumber, $artistid, $merchid );
 
 # Info Output (INFO)
 ## Failed to show item (INFO#1)
