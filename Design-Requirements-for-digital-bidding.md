@@ -24,12 +24,13 @@ https://github.com/Gallery-Momiji/momiji-tables/blob/master/tables.md
 ## bidding/index.php (UXREQ#1)
 Optional parameters: `error`
 
-1. If parameter error=1 is provided, show INFO#1
+1. If parameter `error=1` is provided, show INFO#1
 2. List all items available for bidding using ouput of GENQY#1
-3. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
-4. Provide filter for faster selection using entry listing string
-5. A button to confirm selection will redirect to `item.php?VALUES`, where VALUES are the `ArtistID` and `MerchID` values for the selected entry
-6. If `AuctionEnd` = 1 for the first entry, redirect to `end.html`
+3. If `AuctionEnd` = 1 for the first entry, redirect to `end.html`
+4. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
+5. Provide filter for faster selection
+6. A select button to confirm selection will redirect to `item.php?VALUES`, where `VALUES` are the `ArtistID` and `MerchID` values of the user selection, passed by input parameter.
+7. Select button will not work if nothing is selected
 
 ## bidding/item.php (UXREQ#2)
 Required parameters: `artistid`, `merchid`
@@ -37,20 +38,20 @@ Required parameters: `artistid`, `merchid`
 Optional parameters: `success`, `error`
 
 1. If required parameters are missing, redirect to `index.php?error=1`
-2. Show current bid, number of bids, piece auction number (see INTRO), piece title and medium using ouput of GENQY#2
+2. Show current bid, number of bids, piece auction number (ANXXX-YYY, see INTRO), piece title and medium using ouput of GENQY#2
 3. If GENQY#2 fails, redirect to `index.php?error=1`
-4. If parameter error=1 is provided, show INFO#2
-5. If parameter error=2 is provided, show INFO#3
-6. If parameter error=3 is provided, show INFO#4
-7. If parameter success=1 is provided, show INFO#5
-8. Show input fields for submitting, including name, bidder number, bid amount (default is max bid + 1, or `MerchMinBid`)
+4. If parameter `error=1` is provided, show INFO#2
+5. If parameter `error=2` is provided, show INFO#3
+6. If parameter `error=3` is provided, show INFO#4
+7. If parameter `success=1` is provided, show INFO#5
+8. Show input fields for submitting, including name, bidder number, bid amount (default bid amount is current bid + 1, or `MerchMinBid` if there are no bids)
 9. Add back button to redirect to `index.php`
-10. Add submit button to redirect to `submit.php?VALUES`, where VALUES are populated by input fields
+10. Add submit button to redirect to `submit.php?VALUES`, where `VALUES` are populated by input fields
 11. Submit button has the following requirements:
 - All input must be populated prior to submission
 - Bid amount must be a whole positive non-zero number, i.e. regex: [1-9][0-9]*
 12. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
-13. If the number of bids is equal to the maximum number of bids, disable all fields and the submit button and show INFO#7
+13. If the number of bids is equal to `AuctionCutoff`, disable all fields and the submit button and show INFO#7
 6. If `AuctionEnd` = 1, redirect to `end.html`
 
 ## bidding/submit.php (UXREQ#3)
@@ -76,7 +77,7 @@ Replace `$artistid` with the ArtistId
 
 Replace `$merchid` with the MerchId
 
-    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`MerchMinBid`,`MerchQuickSale`,`MerchMedium`,`MerchSold`,`AuctionEnd` FROM `merchandise` CROSS JOIN `options` WHERE `MerchMinBid` > 0 AND `ArtistID` = $artistid AND `MerchID` = $merchid;
+    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`MerchMinBid`,`MerchQuickSale`,`MerchMedium`,`MerchSold`,`AuctionEnd`,`AuctionCutoff` FROM `merchandise` CROSS JOIN `options` WHERE `MerchMinBid` > 0 AND `ArtistID` = $artistid AND `MerchID` = $merchid;
 
 ## Check if bid is valid (GENQY#3)
 Replace `$artistid` with the ArtistId
