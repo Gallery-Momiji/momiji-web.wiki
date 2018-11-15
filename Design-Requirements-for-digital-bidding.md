@@ -79,6 +79,10 @@ Replace `$merchid` with the MerchId
     SELECT `ArtistID`,`MerchID`,`MerchTitle`,`MerchMinBid`,`MerchQuickSale`,`MerchMedium`,`MerchSold`,`AuctionEnd` FROM `merchandise` CROSS JOIN `options` WHERE `MerchMinBid` > 0 AND `ArtistID` = $artistid AND `MerchID` = $merchid;
 
 ## Check if bid is valid (GENQY#3)
+Replace `$artistid` with the ArtistId
+
+Replace `$merchid` with the MerchId
+
 Replace `$bidamount` with dollar value of submitted bid
 
     SELECT `ArtistID`,`MerchID` FROM `merchandise` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidamount;
