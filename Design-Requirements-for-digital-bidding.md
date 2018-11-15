@@ -4,38 +4,104 @@ WIP
 - [Introduction/Overview (INTRO)](#introductionoverview-intro)
 - [UX Requirements (UXREQ)](#ux-requirements-uxreq)
 - [General Queries (GENQY)](#general-queries-genqy)
-- [Error Code/Output (ERROR)](#error-codeoutput-error)
+- [Info Output (INFO)](#info-output-info)
 
 # Introduction/Overview (INTRO)
-- this is for a silent bidding system using tablets. browser based for portability
-- all pieces for auction have a piece number: 3 digits (artist id), then a dash, then three other digits (piece id). E.g. 001-023.
-- all pieces have a minimum bid preassigned
-- all bidders have a unique number
-- when a certain number of bids are hit, the piece is marked for inclusion in the live auction on Sunday
-- making a bid requires a piece number, a bidder number, a bidder name (for redundancy checks), and a bid in whole dollars
+- This is for a silent bidding system using tablets. browser based for portability
+- All pieces for auction are listed in sql table `merchandise`
+- All pieces have a unique auction number (or Piece ID): letters AN, followed by 3 digits (`ArtistId`), followed by a dash, followed by three other digits (`MerchId`). E.g. AN001-023.
+- All pieces have a minimum bid (`MerchMinBid`)
+- All bidders are listed in sql table `bidders`
+- All bidders have a unique number (`bidderno`)
+- When a certain number of bids are hit, the piece is marked for inclusion in the live auction on Sunday
+- Making a bid requires a piece number, a bidder number, a bidder name (used for redundancy/manual verification checks), and a bid in whole dollars
 
 General information about SQL database tables can be found here:
 https://github.com/Gallery-Momiji/momiji-tables/blob/master/tables.md
 
 # UX Requirements (UXREQ)
-## A. bidding/index.html (UXREQ#1)
-1. list of items available items (items will be populated by GENQY#1)
-2. filter for faster selection
-3. Selection via a button will open item.php?aid=ARTIST_ID&pid=PIECE_ID, where ARTIST_ID is the 'ArtistID' value and PIECE_ID will be 'MerchID' from the selected item.
-## B. bidding/item.php (UXREQ#2)
-1. Show current bid, number of bids, piece information (item info will be populated by GENQY#2)
-2. Show files for submitting, including name, bidder number, bid amount
-3. Add submit button (submission handled by GENQY#3)
-4. Error handling for submission:
-- All input must be populated
+
+## bidding/index.php (UXREQ#1)
+Optional parameters: error
+
+1. If parameter error=1 is provided, show INFO#1
+2. List all items available for bidding using ouput of GENQY#1
+3. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
+4. Provide filter for faster selection using entry listing string
+5. A button to confirm selection will redirect to item.php?VALUES, where VALUES are the `ArtistID` and `MerchID` values for the selected entry
+
+## bidding/item.php (UXREQ#2)
+Required parameters: artistid, merchid
+
+Optional parameters: success, error
+
+1. If required parameters are missing, redirect to bidding/index.php?error=1
+2. Show current bid, number of bids, piece auction number (see INTRO), piece title and medium using ouput of GENQY#2
+3. If GENQY#2 fails, redirect to bidding/index.php?error=1
+4. If parameter error=1 is provided, show INFO#2
+5. If parameter error=2 is provided, show INFO#3
+6. If parameter error=3 is provided, show INFO#4
+7. If parameter success=1 is provided, show INFO#5
+8. Show input fields for submitting, including name, bidder number, bid amount
+9. Add back button to redirect to bidding/index.php
+10. Add submit button to redirect to bidding/submit.php?VALUES, where VALUES are populated by input fields
+11. Submit button has the following requirements:
+- All input must be populated prior to submission
 - Bid amount must be a whole positive non-zero number, i.e. regex: [1-9][0-9]*
-- Output of GENQY#4 must not be null, elsewise show ERROR#1
+12. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
+13. If number of bids is equal to the maximum number of bids, disable all fields and the submit button and show INFO#7
+14. If the auction has ended, redirect to end.html
+
+
+## bidding/submit.php (UXREQ#3)
+Required parameters: artistid, merchid, bidddernumber, biddername
+
+1. If required parameters are missing, redirect to bidding/item.php?error=1
+2. If bid amount is not a possitive integer, redirect to bidding/item.php?error=1
+3. If GENQY#3 fails or does not return any values, redirect to bidding/item.php?error=1
+4. If GENQY#4 fails or does not return any values, redirect to bidding/item.php?error=2
+5. If GENQY#5 fails, redirect to bidding/item.php?error=3
+6. Elsewise, redirect to bidding/item.php?success=1
+
 
 # General Queries (GENQY)
 ## Items available for bidding (GENQY#1)
-## Item information for bidding (GENQY#2)
-## Submit bid (GENQY#3)
-## Check if bidder exists (GENQY#4)
 
-# Error Code/Output (ERROR)
-## If no bidder is found (ERROR#1)
+    select `ArtistID`,`MerchID`,`MerchTitle` from `merchandise` where `MerchMinBid` > 0;
+
+## Item information for bidding (GENQY#2)
+Replace `$artistid` with the ArtistId
+
+Replace `$merchid` with the MerchId
+
+    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`MerchMinBid`,`MerchQuickSale`,`MerchMedium`,`MerchSold` FROM `merchandise` WHERE `MerchMinBid` > 0 AND `ArtistID` = $artistid AND `MerchID` = $merchid;
+
+## Check if bid is valid (GENQY#3)
+Replace `$bidamount` with dollar value of submitted bid
+
+    SELECT `ArtistID`,`MerchID`,`MerchTitle` FROM `merchandise` WHERE `MerchMinBid` > 0 AND `MerchMinBid` < $bidamount;
+
+## Check if bidder exists (GENQY#4)
+Replace `$biddernumber` with the bidder number
+
+    SELECT `bidderno` FROM `bidders` WHERE `bidderno` == $biddernumber;
+
+## Submit bid (GENQY#5)
+Replace `$name` with the bidder name
+
+Replace `$biddernumber` with the bidder number
+
+Replace `$artistid` with the ArtistId
+
+Replace `$merchid` with the MerchId
+
+    INSERT INTO `bidders` (`name`, `bidderno`, `ArtistID`, `MerchID`) VALUES ( $name, $biddernumber, $artistid, $merchid );
+
+# Info Output (INFO)
+## Failed to show item (INFO#1)
+## Invalid submission (INFO#2)
+## Invalid bidder (INFO#3)
+## Failed submission (INFO#4)
+## Successful submission (INFO#5)
+## Piece has been sold (INFO#6)
+## Piece is going to auction (INFO#7)
