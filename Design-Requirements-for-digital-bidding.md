@@ -13,7 +13,7 @@ WIP
 - All pieces have a minimum bid (`MerchMinBid`)
 - All bidders are listed in sql table `bidders`
 - All bidders have a unique number (`bidderno`)
-- When a certain number of bids are hit, the piece is marked for inclusion in the live auction on Sunday
+- When a certain number of bids are hit (`AuctionCutoff` from `options` table), the piece is marked for inclusion in the live auction on Sunday
 - Making a bid requires a piece number, a bidder number, a bidder name (used for redundancy/manual verification checks), and a bid in whole dollars
 
 General information about SQL database tables can be found here:
