@@ -38,8 +38,9 @@ Required parameters: `artistid`, `merchid`
 Optional parameters: `success`, `error`
 
 1. If required parameters are missing, redirect to `index.php?error=1`
-2. Show current bid, number of bids, piece auction number (ANXXX-YYY, see INTRO), piece title and medium using ouput of GENQY#2
-3. If GENQY#2 fails, redirect to `index.php?error=1`
+2. Show piece auction number (ANXXX-YYY, see INTRO), `MerchTitle` and `MerchMedium` using ouput of GENQY#2
+2. Show list of bids using ouput of GENQY#6
+3. If GENQY#2 or GENQY#3 fails, redirect to `index.php?error=1`
 4. If parameter `error=1` is provided, show INFO#2
 5. If parameter `error=2` is provided, show INFO#3
 6. If parameter `error=3` is provided, show INFO#4
@@ -50,8 +51,9 @@ Optional parameters: `success`, `error`
 11. Submit button has the following requirements:
 - All input must be populated prior to submission
 - Bid amount must be a whole positive non-zero number, i.e. regex: [1-9][0-9]*
+- Bidder number is not equal to to bidder number on the last bid
 12. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
-13. If the number of bids is equal to `AuctionCutoff`, disable all fields and the submit button and show INFO#7
+13. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show INFO#7
 6. If `AuctionEnd` = 1, redirect to `end.html`
 
 ## bidding/submit.php (UXREQ#3)
@@ -62,7 +64,7 @@ Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, bidva
 3. If GENQY#3 fails or does not return any values, redirect to `item.php?error=1`
 4. If GENQY#4 fails or does not return any values, redirect to `item.php?error=2`
 5. If GENQY#5 fails, redirect to `item.php?error=3`
-6. Elsewise, redirect to `item.php?success=1`
+6. Else-wise, redirect to `item.php?success=1`
 
 ## bidding/end.html (UXREQ#4)
 1. Show INFO#8
@@ -105,6 +107,13 @@ Replace `$merchid` with the MerchId
 Replace `$bidvalue` with the bid value
 
     INSERT INTO `bidders` (`name`, `value`, `bidderno`, `ArtistID`, `MerchID`) VALUES ( $name, $bidvalue, $biddernumber, $artistid, $merchid );
+
+## Check bids for merch (GENQY#6)
+Replace `$artistid` with the ArtistId
+
+Replace `$merchid` with the MerchId
+
+    SELECT `bidderno`,`value` FROM `bids` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid;
 
 # Info Output (INFO)
 ## Failed to show item (INFO#1)
