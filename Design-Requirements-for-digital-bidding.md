@@ -29,7 +29,7 @@ Optional parameters: `error`
 3. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
 4. Provide filter for faster selection using entry listing string
 5. A button to confirm selection will redirect to `item.php?VALUES`, where VALUES are the `ArtistID` and `MerchID` values for the selected entry
-6. If the auction has ended, redirect to `end.html`
+6. If `AuctionEnd` = 1 for the first entry, redirect to `end.html`
 
 ## bidding/item.php (UXREQ#2)
 Required parameters: `artistid`, `merchid`
@@ -51,7 +51,7 @@ Optional parameters: `success`, `error`
 - Bid amount must be a whole positive non-zero number, i.e. regex: [1-9][0-9]*
 12. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
 13. If the number of bids is equal to the maximum number of bids, disable all fields and the submit button and show INFO#7
-14. If the auction has ended, redirect to `end.html`
+6. If `AuctionEnd` = 1, redirect to `end.html`
 
 ## bidding/submit.php (UXREQ#3)
 Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`
@@ -69,19 +69,19 @@ Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`
 # General Queries (GENQY)
 ## Items available for bidding (GENQY#1)
 
-    select `ArtistID`,`MerchID`,`MerchTitle` from `merchandise` where `MerchMinBid` > 0;
+    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`AuctionEnd` FROM `merchandise` CROSS JOIN `options` WHERE `MerchMinBid` > 0;
 
 ## Item information for bidding (GENQY#2)
 Replace `$artistid` with the ArtistId
 
 Replace `$merchid` with the MerchId
 
-    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`MerchMinBid`,`MerchQuickSale`,`MerchMedium`,`MerchSold` FROM `merchandise` WHERE `MerchMinBid` > 0 AND `ArtistID` = $artistid AND `MerchID` = $merchid;
+    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`MerchMinBid`,`MerchQuickSale`,`MerchMedium`,`MerchSold`,`AuctionEnd` FROM `merchandise` CROSS JOIN `options` WHERE `MerchMinBid` > 0 AND `ArtistID` = $artistid AND `MerchID` = $merchid;
 
 ## Check if bid is valid (GENQY#3)
 Replace `$bidamount` with dollar value of submitted bid
 
-    SELECT `ArtistID`,`MerchID`,`MerchTitle` FROM `merchandise` WHERE `MerchMinBid` > 0 AND `MerchMinBid` < $bidamount;
+    SELECT `ArtistID`,`MerchID` FROM `merchandise` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidamount;
 
 ## Check if bidder exists (GENQY#4)
 Replace `$biddernumber` with the bidder number
