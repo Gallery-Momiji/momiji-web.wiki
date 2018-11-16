@@ -24,7 +24,7 @@ Optional parameters: `error`
 
 1. If parameter `error=1` is provided, show [INFO#1](#failed-to-show-item-info1)
 2. List all items available for bidding using ouput of [GENQY#1](#items-available-for-bidding-genqy1)
-15. If `AuctionEnd` = 1 OR parameter `error=4`, show [INFO#8](#auction-is-over-info8)
+15. If `AuctionEnd` = 1, show [INFO#8](#auction-is-over-info8)
 4. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
 5. Provide filter for faster selection
 6. A select button to confirm selection will redirect to `item.php?VALUES`, where `VALUES` are the `ArtistID` and `MerchID` values of the user selection, passed by input parameter.
@@ -52,7 +52,7 @@ Optional parameters: `success`, `error`
 - Bidder number is not equal to to bidder number on the last bid
 13. If `MerchSold` = 1, disable all fields and the submit button and show [INFO#6](#piece-has-been-sold-info6)
 14. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show [INFO#7](#piece-is-going-to-auction-info7)
-15. If `AuctionEnd` = 1 OR parameter `error=4`, disable all fields and the submit button and show [INFO#8](#auction-is-over-info8)
+15. If `AuctionEnd` = 1, disable all fields and the submit button and show [INFO#8](#auction-is-over-info8)
 16. All above informational messages should be displayed at the same time
 
 ## bidding/submit.php (UXREQ#3)
@@ -62,11 +62,12 @@ Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, `bidv
 2. If `bidvalue` is not a positive integer, redirect to `item.php?error=1`
 3. If [GENQY#4](#check-if-bidder-exists-genqy4) fails or does not return any values, redirect to `item.php?error=2`
 4. If [GENQY#3](#check-if-bid-is-valid-genqy3) fails or does not return any values, redirect to `item.php?error=1`
-5. If `AuctionEnd` = 1 from [GENQY#3](#check-if-bid-is-valid-genqy3), redirect to `item.php?error=4`
+5. If `AuctionEnd` = 1 from [GENQY#3](#check-if-bid-is-valid-genqy3), redirect to `item.php`
 5. If `currentbid` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `bidvalue`, redirect to `item.php?error=1`
 6. If `bidcount` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `AuctionCutoff` from [GENQY#3](#check-if-bid-is-valid-genqy3) output, redirect to `item.php?error=1`
 7. If [GENQY#5](#submit-bid-genqy5) fails, redirect to `item.php?error=3`
 8. Else-wise, redirect to `item.php?success=1`
+9. For all redirects to `item.php` listed above, also pass the `artistid` and `merchid` values as parameters
 
 # General Queries (GENQY)
 ## Items available for bidding (GENQY#1)
