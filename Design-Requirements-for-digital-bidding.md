@@ -1,5 +1,3 @@
-WIP
-
 # Table of Contents
 - [Introduction/Overview (INTRO)](#introductionoverview-intro)
 - [UX Requirements (UXREQ)](#ux-requirements-uxreq)
@@ -118,10 +116,18 @@ Replace `$merchid` with the MerchId
 
 # Info Output (INFO)
 ## Failed to show item (INFO#1)
+Unable to show selected item, please try again.
 ## Invalid submission (INFO#2)
+Could not submit bid, please try again.
 ## Invalid bidder (INFO#3)
+Bidder number provided was not found. If you have not registered yet, contact a staff member.
 ## Failed submission (INFO#4)
+Oops, looks like you might have been out bid!
 ## Successful submission (INFO#5)
+Bid has been submitted! Good luck!
 ## Piece has been sold (INFO#6)
+This piece had already been sold!
 ## Piece is going to auction (INFO#7)
+This piece is going to live auction! Ask the staff for when the, live auction will happen.
 ## Auction is over (INFO#8)
+Sorry! The auction is now closed!
