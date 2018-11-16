@@ -51,9 +51,9 @@ Optional parameters: `success`, `error`
 - Bid amount must be a whole positive non-zero number, i.e. regex: `[1-9][0-9]*`
 - Bidder number is not equal to to bidder number on the last bid
 13. If `MerchSold` = 1, disable all fields and the submit button and show [INFO#6](#piece-has-been-sold-info6)
-14. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show [INFO#7](#piece-is-going-to-auction-info7)
+14. If the bid count is equal or greater than `AuctionCutoff`, disable all fields and the submit button and show [INFO#7](#piece-is-going-to-auction-info7)
 15. If `AuctionEnd` = 1, disable all fields and the submit button and show [INFO#8](#auction-is-over-info8)
-16. All above informational messages should be displayed at the same time
+16. If multiple scenarios occur, all applicable informational messages will be displayed at the same time
 
 ## bidding/submit.php (UXREQ#3)
 Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, `bidvalue`
@@ -62,8 +62,8 @@ Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, `bidv
 2. If `bidvalue` is not a positive integer, redirect to `item.php?error=1`
 3. If [GENQY#4](#check-if-bidder-exists-genqy4) fails or does not return any values, redirect to `item.php?error=2`
 4. If [GENQY#3](#check-if-bid-is-valid-genqy3) fails or does not return any values, redirect to `item.php?error=1`
-5. If `AuctionEnd` = 1 from [GENQY#3](#check-if-bid-is-valid-genqy3), redirect to `item.php`
-5. If `currentbid` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `bidvalue`, redirect to `item.php?error=1`
+5. If `AuctionEnd` = 1 OR `MerchSold` = 1 from [GENQY#3](#check-if-bid-is-valid-genqy3), redirect to `item.php?error=1`
+5. If `currentbid` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `bidvalue`, redirect to `item.php`
 6. If `bidcount` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `AuctionCutoff` from [GENQY#3](#check-if-bid-is-valid-genqy3) output, redirect to `item.php?error=1`
 7. If [GENQY#5](#submit-bid-genqy5) fails, redirect to `item.php?error=3`
 8. Else-wise, redirect to `item.php?success=1`
@@ -88,7 +88,7 @@ Replace `$merchid` with the MerchId
 
 Replace `$bidvalue` with the bid value
 
-    SELECT MAX(`value`) AS `currentbid`,COUNT(`bids`.`id`) AS `bidcount`,`AuctionEnd`,`AuctionCutoff` FROM `merchandise` LEFT JOIN `bids` USING (`ArtistID`,`MerchID`) CROSS JOIN `options` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidvalue;
+    SELECT `MerchSold`,MAX(`value`) AS `currentbid`,COUNT(`bids`.`id`) AS `bidcount`,`AuctionEnd`,`AuctionCutoff` FROM `merchandise` LEFT JOIN `bids` USING (`ArtistID`,`MerchID`) CROSS JOIN `options` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidvalue GROUP BY `ArtistID`,`MerchID`;
 
 ## Check if bidder exists (GENQY#4)
 Replace `$biddernumber` with the bidder number
@@ -119,15 +119,15 @@ Replace `$merchid` with the MerchId
 ## Failed to show item (INFO#1)
 Unable to show selected item, please try again.
 ## Invalid submission (INFO#2)
-Could not submit bid, please try again.
+Unable to submit bid, please try again.
 ## Invalid bidder (INFO#3)
-Bidder number provided was not found. If you have not registered yet, contact a staff member.
+The bidder number you provided was not found. If you have not registered yet, please contact a staff member.
 ## Failed submission (INFO#4)
 Oops, looks like you might have been out bid!
 ## Successful submission (INFO#5)
-Bid has been submitted! Good luck!
+Your bid has been submitted! Good luck!
 ## Piece has been sold (INFO#6)
-This piece had already been sold!
+This piece has already been sold!
 ## Piece is going to auction (INFO#7)
 This piece is going to live auction! Ask the staff for when the, live auction will happen.
 ## Auction is over (INFO#8)
