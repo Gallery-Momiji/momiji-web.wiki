@@ -26,7 +26,7 @@ Optional parameters: `error`
 
 1. If parameter `error=1` is provided, show INFO#1
 2. List all items available for bidding using ouput of GENQY#1
-3. If `AuctionEnd` = 1 for the first entry, redirect to `end.html`
+3. If `AuctionEnd` = 1 for the first entry, redirect to `end.php`
 4. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
 5. Provide filter for faster selection
 6. A select button to confirm selection will redirect to `item.php?VALUES`, where `VALUES` are the `ArtistID` and `MerchID` values of the user selection, passed by input parameter.
@@ -54,20 +54,21 @@ Optional parameters: `success`, `error`
 - Bidder number is not equal to to bidder number on the last bid
 13. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
 14. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show INFO#7
-15. If `AuctionEnd` = 1, redirect to `end.html`
+15. If `AuctionEnd` = 1 OR parameter `error=4`, disable all fields and the submit button and show INFO#8
+16. All above informational messages should be displayed at the same time
 
 ## bidding/submit.php (UXREQ#3)
-Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, bidvalue
+Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, `bidvalue`
 
 1. If the required parameters are missing, redirect to `item.php?error=1`
 2. If `bidvalue` is not a positive integer, redirect to `item.php?error=1`
-3. If GENQY#3 fails or does not return any values, redirect to `item.php?error=1`
-4. If GENQY#4 fails or does not return any values, redirect to `item.php?error=2`
-5. If GENQY#5 fails, redirect to `item.php?error=3`
-6. Else-wise, redirect to `item.php?success=1`
-
-## bidding/end.html (UXREQ#4)
-1. Show INFO#8
+3. If GENQY#4 fails or does not return any values, redirect to `item.php?error=2`
+4. If GENQY#3 fails or does not return any values, redirect to `item.php?error=1`
+5. If `AuctionEnd` = 1 from GENQY#3, redirect to `item.php?error=4`
+5. If `currentbid` from GENQY#3 output is more than or equal to `bidvalue`, redirect to `item.php?error=1`
+6. If `bidcount` from GENQY#3 output is more than or equal to `AuctionCutoff` from GENQY#3 output, redirect to `item.php?error=1`
+7. If GENQY#5 fails, redirect to `item.php?error=3`
+8. Else-wise, redirect to `item.php?success=1`
 
 # General Queries (GENQY)
 ## Items available for bidding (GENQY#1)
@@ -88,7 +89,7 @@ Replace `$merchid` with the MerchId
 
 Replace `$bidvalue` with the bid value
 
-    SELECT `current` FROM `merchandise` LEFT JOIN (SELECT `ArtistID`,`MerchID`,MAX(`value`) AS `current`,COUNT(`id`) AS `count` FROM `bids` GROUP BY `ArtistID`,`MerchID`) AS `t` USING (`ArtistID`,`MerchID`) CROSS JOIN `options` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidvalue AND `current` < $bidvalue AND `count` < `AuctionCutoff`;
+    SELECT MAX(`value`) AS `currentbid`,COUNT(`bids`.`id`) AS `bidcount`,`AuctionEnd`,`AuctionCutoff` FROM `merchandise` LEFT JOIN `bids` USING (`ArtistID`,`MerchID`) CROSS JOIN `options` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidvalue;
 
 ## Check if bidder exists (GENQY#4)
 Replace `$biddernumber` with the bidder number
@@ -123,4 +124,4 @@ Replace `$merchid` with the MerchId
 ## Successful submission (INFO#5)
 ## Piece has been sold (INFO#6)
 ## Piece is going to auction (INFO#7)
-## Piece is going to auction (INFO#8)
+## Auction is over (INFO#8)
