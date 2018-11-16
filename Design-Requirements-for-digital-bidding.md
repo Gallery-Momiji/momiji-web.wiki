@@ -22,9 +22,9 @@ https://github.com/Gallery-Momiji/momiji-tables/blob/master/tables.md
 ## bidding/index.php (UXREQ#1)
 Optional parameters: `error`
 
-1. If parameter `error=1` is provided, show INFO#1
-2. List all items available for bidding using ouput of GENQY#1
-3. If `AuctionEnd` = 1 for the first entry, redirect to `end.php`
+1. If parameter `error=1` is provided, show [INFO#1](#failed-to-show-item-info1)
+2. List all items available for bidding using ouput of [GENQY#1](#items-available-for-bidding-genqy1)
+15. If `AuctionEnd` = 1 OR parameter `error=4`, show [INFO#8](#auction-is-over-info8)
 4. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
 5. Provide filter for faster selection
 6. A select button to confirm selection will redirect to `item.php?VALUES`, where `VALUES` are the `ArtistID` and `MerchID` values of the user selection, passed by input parameter.
@@ -36,23 +36,23 @@ Required parameters: `artistid`, `merchid`
 Optional parameters: `success`, `error`
 
 1. If required parameters are missing, redirect to `index.php?error=1`
-2. Show piece auction number (ANXXX-YYY, see INTRO), `MerchTitle` and `MerchMedium` using ouput of GENQY#2
-3. Show list of bids using ouput of GENQY#6
-4. If GENQY#2 or GENQY#3 fails, redirect to `index.php?error=1`
-5. If parameter `error=1` is provided, show INFO#2
-6. If parameter `error=2` is provided, show INFO#3
-7. If parameter `error=3` is provided, show INFO#4
-8. If parameter `success=1` is provided, show INFO#5
+2. Show piece auction number (ANXXX-YYY, see INTRO), `MerchTitle` and `MerchMedium` using ouput of [GENQY#2](#item-information-for-bidding-genqy2)
+3. Show list of bids using ouput of [GENQY#6](#check-bids-for-merch-genqy6)
+4. If [GENQY#2](#item-information-for-bidding-genqy2) or [GENQY#3](#check-if-bid-is-valid-genqy3) fails, redirect to `index.php?error=1`
+5. If parameter `error=1` is provided, show [INFO#2](#invalid-submission-info2)
+6. If parameter `error=2` is provided, show [INFO#3](#invalid-bidder-info3)
+7. If parameter `error=3` is provided, show [INFO#4](#failed-submission-info4)
+8. If parameter `success=1` is provided, show [INFO#5](#successful-submission-info5)
 9. Show input fields for submitting, including name, bidder number, bid amount (default bid amount is current bid + 1, or `MerchMinBid` if there are no bids)
 10. Add back button to redirect to `index.php`
 11. Add submit button to redirect to `submit.php?VALUES`, where `VALUES` are populated by input fields
 12. Submit button has the following requirements:
 - All input must be populated prior to submission
-- Bid amount must be a whole positive non-zero number, i.e. regex: [1-9][0-9]*
+- Bid amount must be a whole positive non-zero number, i.e. regex: `[1-9][0-9]*`
 - Bidder number is not equal to to bidder number on the last bid
-13. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
-14. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show INFO#7
-15. If `AuctionEnd` = 1 OR parameter `error=4`, disable all fields and the submit button and show INFO#8
+13. If `MerchSold` = 1, disable all fields and the submit button and show [INFO#6](#piece-has-been-sold-info6)
+14. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show [INFO#7](#piece-is-going-to-auction-info7)
+15. If `AuctionEnd` = 1 OR parameter `error=4`, disable all fields and the submit button and show [INFO#8](#auction-is-over-info8)
 16. All above informational messages should be displayed at the same time
 
 ## bidding/submit.php (UXREQ#3)
@@ -60,12 +60,12 @@ Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, `bidv
 
 1. If the required parameters are missing, redirect to `item.php?error=1`
 2. If `bidvalue` is not a positive integer, redirect to `item.php?error=1`
-3. If GENQY#4 fails or does not return any values, redirect to `item.php?error=2`
-4. If GENQY#3 fails or does not return any values, redirect to `item.php?error=1`
-5. If `AuctionEnd` = 1 from GENQY#3, redirect to `item.php?error=4`
-5. If `currentbid` from GENQY#3 output is more than or equal to `bidvalue`, redirect to `item.php?error=1`
-6. If `bidcount` from GENQY#3 output is more than or equal to `AuctionCutoff` from GENQY#3 output, redirect to `item.php?error=1`
-7. If GENQY#5 fails, redirect to `item.php?error=3`
+3. If [GENQY#4](#check-if-bidder-exists-genqy4) fails or does not return any values, redirect to `item.php?error=2`
+4. If [GENQY#3](#check-if-bid-is-valid-genqy3) fails or does not return any values, redirect to `item.php?error=1`
+5. If `AuctionEnd` = 1 from [GENQY#3](#check-if-bid-is-valid-genqy3), redirect to `item.php?error=4`
+5. If `currentbid` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `bidvalue`, redirect to `item.php?error=1`
+6. If `bidcount` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `AuctionCutoff` from [GENQY#3](#check-if-bid-is-valid-genqy3) output, redirect to `item.php?error=1`
+7. If [GENQY#5](#submit-bid-genqy5) fails, redirect to `item.php?error=3`
 8. Else-wise, redirect to `item.php?success=1`
 
 # General Queries (GENQY)
