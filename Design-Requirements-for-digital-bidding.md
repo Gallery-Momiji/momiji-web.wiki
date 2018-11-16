@@ -39,22 +39,22 @@ Optional parameters: `success`, `error`
 
 1. If required parameters are missing, redirect to `index.php?error=1`
 2. Show piece auction number (ANXXX-YYY, see INTRO), `MerchTitle` and `MerchMedium` using ouput of GENQY#2
-2. Show list of bids using ouput of GENQY#6
-3. If GENQY#2 or GENQY#3 fails, redirect to `index.php?error=1`
-4. If parameter `error=1` is provided, show INFO#2
-5. If parameter `error=2` is provided, show INFO#3
-6. If parameter `error=3` is provided, show INFO#4
-7. If parameter `success=1` is provided, show INFO#5
-8. Show input fields for submitting, including name, bidder number, bid amount (default bid amount is current bid + 1, or `MerchMinBid` if there are no bids)
-9. Add back button to redirect to `index.php`
-10. Add submit button to redirect to `submit.php?VALUES`, where `VALUES` are populated by input fields
-11. Submit button has the following requirements:
+3. Show list of bids using ouput of GENQY#6
+4. If GENQY#2 or GENQY#3 fails, redirect to `index.php?error=1`
+5. If parameter `error=1` is provided, show INFO#2
+6. If parameter `error=2` is provided, show INFO#3
+7. If parameter `error=3` is provided, show INFO#4
+8. If parameter `success=1` is provided, show INFO#5
+9. Show input fields for submitting, including name, bidder number, bid amount (default bid amount is current bid + 1, or `MerchMinBid` if there are no bids)
+10. Add back button to redirect to `index.php`
+11. Add submit button to redirect to `submit.php?VALUES`, where `VALUES` are populated by input fields
+12. Submit button has the following requirements:
 - All input must be populated prior to submission
 - Bid amount must be a whole positive non-zero number, i.e. regex: [1-9][0-9]*
 - Bidder number is not equal to to bidder number on the last bid
-12. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
-13. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show INFO#7
-6. If `AuctionEnd` = 1, redirect to `end.html`
+13. If `MerchSold` = 1, disable all fields and the submit button and show INFO#6
+14. If the bid count is equal to `AuctionCutoff`, disable all fields and the submit button and show INFO#7
+15. If `AuctionEnd` = 1, redirect to `end.html`
 
 ## bidding/submit.php (UXREQ#3)
 Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, bidvalue
@@ -88,7 +88,7 @@ Replace `$merchid` with the MerchId
 
 Replace `$bidvalue` with the bid value
 
-    SELECT `ArtistID`,`MerchID` FROM `merchandise` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidvalue;
+    SELECT `current` FROM `merchandise` LEFT JOIN (SELECT `ArtistID`,`MerchID`,MAX(`value`) AS `current`,COUNT(`id`) AS `count` FROM `bids` GROUP BY `ArtistID`,`MerchID`) AS `t` USING (`ArtistID`,`MerchID`) CROSS JOIN `options` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid AND `MerchMinBid` BETWEEN 1 AND $bidvalue AND `current` < $bidvalue AND `count` < `AuctionCutoff`;
 
 ## Check if bidder exists (GENQY#4)
 Replace `$biddernumber` with the bidder number
