@@ -38,7 +38,7 @@ Optional parameters: `success`, `error`
 1. If required parameters are missing, redirect to `index.php?error=1`
 2. Show piece auction number (ANXXX-YYY, see INTRO), `MerchTitle` and `MerchMedium` using ouput of [GENQY#2](#item-information-for-bidding-genqy2)
 3. Show list of bids using ouput of [GENQY#6](#check-bids-for-merch-genqy6)
-4. If [GENQY#2](#item-information-for-bidding-genqy2) or [GENQY#3](#check-if-bid-is-valid-genqy3) fails, redirect to `index.php?error=1`
+4. If [GENQY#2](#item-information-for-bidding-genqy2) fails, redirect to `index.php?error=1`
 5. If parameter `error=1` is provided, show [INFO#2](#invalid-submission-info2)
 6. If parameter `error=2` is provided, show [INFO#3](#invalid-bidder-info3)
 7. If parameter `error=3` is provided, show [INFO#4](#failed-submission-info4)
