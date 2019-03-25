@@ -107,7 +107,7 @@ Replace `$merchid` with the MerchId
 
 Replace `$bidvalue` with the bid value
 
-    INSERT INTO `bidders` (`name`, `value`, `bidderno`, `ArtistID`, `MerchID`) VALUES ( $name, $bidvalue, $biddernumber, $artistid, $merchid );
+    INSERT INTO `bids` (`name`, `value`, `bidderno`, `ArtistID`, `MerchID`) VALUES ( $name, $bidvalue, $biddernumber, $artistid, $merchid );
 
 ## Check bids for merch (GENQY#6)
 Replace `$artistid` with the ArtistId
