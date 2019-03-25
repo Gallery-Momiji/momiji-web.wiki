@@ -73,7 +73,7 @@ Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, `bidv
 # General Queries (GENQY)
 ## Items available for bidding (GENQY#1)
 
-    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`AuctionEnd` FROM `merchandise` CROSS JOIN `options` WHERE `MerchMinBid` > 0;
+    SELECT `ArtistID`,`MerchID`,`MerchTitle`,`AuctionEnd` FROM `merchandise` CROSS JOIN `options` WHERE `MerchMinBid` > 0 ORDER BY `ArtistID`,`MerchID`;
 
 ## Item information for bidding (GENQY#2)
 Replace `$artistid` with the ArtistId
@@ -114,7 +114,7 @@ Replace `$artistid` with the ArtistId
 
 Replace `$merchid` with the MerchId
 
-    SELECT `bidderno`,`value` FROM `bids` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid;
+    SELECT `bidderno`,`value` FROM `bids` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid ORDER BY `value`;
 
 # Info Output (INFO)
 ## Failed to show item (INFO#1)
