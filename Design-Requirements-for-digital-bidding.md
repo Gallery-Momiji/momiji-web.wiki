@@ -27,7 +27,7 @@ Optional parameters: `error`
 15. If `AuctionEnd` = 1, show [INFO#8](#auction-is-over-info8)
 4. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
 5. Provide filter for faster selection
-6. A select button to confirm selection will redirect to `item.php?VALUES`, where `VALUES` are the `ArtistID` and `MerchID` values of the user selection, passed by input parameter.
+6. A select button to confirm selection will redirect to `item.php?artistid=AID&merchid=MID`, where `AID` is the `ArtistID` and `MID` is the `MerchID` from the user selection.
 7. Select button will not work if nothing is selected
 
 ## bidding/item.php (UXREQ#2)
@@ -42,10 +42,11 @@ Optional parameters: `success`, `error`
 5. If parameter `error=1` is provided, show [INFO#2](#invalid-submission-info2)
 6. If parameter `error=2` is provided, show [INFO#3](#invalid-bidder-info3)
 7. If parameter `error=3` is provided, show [INFO#4](#failed-submission-info4)
+7. If parameter `error=4` is provided, show [INFO#9](#bidder-bid-twice-in-a-row-info9)
 8. If parameter `success=1` is provided, show [INFO#5](#successful-submission-info5)
 9. Show input fields for submitting, including name, bidder number, bid amount (default bid amount is current bid + 1, or `MerchMinBid` if there are no bids)
 10. Add back button to redirect to `index.php`
-11. Add submit button to redirect to `submit.php?VALUES`, where `VALUES` are populated by input fields
+11. Add submit button to redirect to `submit.php?artistid=AID&merchid=MID`, where `AID` is `artistid` parameter and `MID` is the `merchid` parameter, values of the input fields should also be passed over to submit.php, see BidderReg implement for implementation details.
 12. Submit button has the following requirements:
 - All input must be populated prior to submission
 - Bid amount must be a whole positive non-zero number, i.e. regex: `[1-9][0-9]*`
@@ -56,19 +57,20 @@ Optional parameters: `success`, `error`
 16. If multiple scenarios occur, all applicable informational messages will be displayed at the same time
 
 ## bidding/submit.php (UXREQ#3)
-Required parameters: `artistid`, `merchid`, `bidddernumber`, `biddername`, `bidvalue`
+Required parameters: `artistid`, `merchid`
+Input values: `bidddernumber`, `biddername`, `bidvalue`
 
 1. If `artistid`, `merchid` parameters are missing, redirect to `index.php?error=1`
-2. If `merchid`, `bidddernumber`, `biddername`, `bidvalue` parameters are missing, redirect to `item.php?error=1`
-3. If `bidvalue` is not a positive integer, redirect to `item.php?error=1`
-4. If [GENQY#4](#check-if-bidder-exists-genqy4) fails or does not return any values, redirect to `item.php?error=2`
-5. If [GENQY#3](#check-if-bid-is-valid-genqy3) fails or does not return any values, redirect to `item.php?error=1`
-6. If `AuctionEnd` = 1 OR `MerchSold` = 1 from [GENQY#3](#check-if-bid-is-valid-genqy3), redirect to `item.php?error=1`
-7. If `currentbid` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `bidvalue`, redirect to `item.php?error=3`
-8. If `bidcount` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `AuctionCutoff` from [GENQY#3](#check-if-bid-is-valid-genqy3) output, redirect to `item.php?error=1`
-9. If [GENQY#5](#submit-bid-genqy5) fails, redirect to `item.php?error=3`
-10. Else-wise, redirect to `item.php?success=1`
-11. For all redirects to `item.php` listed above, also pass the `artistid` and `merchid` values as parameters
+2. If `bidddernumber`, `biddername`, `bidvalue` parameters are missing, redirect to `item.php?error=1&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+3. **Don't accept negative or invalid bids**: if `bidvalue` is not a positive integer, redirect to `item.php?error=1&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+4. **Make sure bidder number is valid and is assigned**: if [GENQY#4](#check-if-bidder-exists-genqy4) fails or does not return any values, redirect to `item.php?error=2&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+5. **Check if bid is valid**: if [GENQY#3](#check-if-bid-is-valid-genqy3) fails or does not return any values, redirect to `item.php?error=1&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+6. **Make sure piece is not sold/auction is over**: if `AuctionEnd` = 1 OR `MerchSold` = 1 from [GENQY#3](#check-if-bid-is-valid-genqy3), redirect to `item.php?error=1&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+7. **Check if they were quickly outbid**: if `currentbid` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `bidvalue`, redirect to `item.php?error=3&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+8. **Check if going to live auction**: if `bidcount` from [GENQY#3](#check-if-bid-is-valid-genqy3) output is more than or equal to `AuctionCutoff` from [GENQY#3](#check-if-bid-is-valid-genqy3) output, redirect to `item.php?error=1&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+9. **Do not allow bidder to bid twice in a row**: if `bidderno` from [GENQY#7](#check-the-last-bidder-for-merch-genqy7) matches `bidddernumber`, redirect to `item.php?error=4&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+10. **Submit Bit, check if it failed**: if [GENQY#5](#submit-bid-genqy5) fails, redirect to `item.php?error=3&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
+11. **Else-wise bid is successful**: redirect to `item.php?success=1&artistid=AID&merchid=MID` where `AID` is `artistid` parameter and `MID` is the `merchid` parameter
 
 # General Queries (GENQY)
 ## Items available for bidding (GENQY#1)
@@ -116,6 +118,13 @@ Replace `$merchid` with the MerchId
 
     SELECT `name`,`value` FROM `bids` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid ORDER BY `value`;
 
+## Check the Last bidder for merch (GENQY#7)
+Replace `$artistid` with the ArtistId
+
+Replace `$merchid` with the MerchId
+
+    SELECT `bidderno` FROM `bids` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid ORDER BY `value` DESC LIMIT 1;
+
 # Info Output (INFO)
 ## Failed to show item (INFO#1)
 Unable to show selected item, please try again.
@@ -132,4 +141,6 @@ This piece has already been sold!
 ## Piece is going to auction (INFO#7)
 This piece is going to live auction! Ask the staff for when the, live auction will happen.
 ## Auction is over (INFO#8)
+Sorry! The auction is now closed!
+## Bidder bid twice in a row (INFO#9)
 Sorry! The auction is now closed!
