@@ -23,37 +23,36 @@ https://github.com/Gallery-Momiji/momiji-tables/blob/master/tables.md
 Optional parameters: `error`
 
 1. If parameter `error=1` is provided, show [INFO#1](#failed-to-show-item-info1)
-2. List all items available for bidding using ouput of [GENQY#1](#items-available-for-bidding-genqy1)
+2. **List all items available for bidding** using ouput of [GENQY#1](#items-available-for-bidding-genqy1)
 15. If `AuctionEnd` = 1, show [INFO#8](#auction-is-over-info8)
-4. Entries will be listed as "ANXXX-YYY - TITLE", where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
-5. Provide filter for faster selection
-6. A select button to confirm selection will redirect to `item.php?artistid=AID&merchid=MID`, where `AID` is the `ArtistID` and `MID` is the `MerchID` from the user selection.
-7. Select button will not work if nothing is selected
+4. **Entries will be listed as "ANXXX-YYY - TITLE",** where XXX is a 3 digit `ArtistID` (zero padded), YYY is a 3 digit `MerchID` (zero padded), and TITLE is `MerchTitle`
+5. **Provide filter/search for faster selection**
+6. **For each item, show a select button to confirm selection** and redirect to `item.php?artistid=AID&merchid=MID`, where `AID` is the `ArtistID` and `MID` is the `MerchID` from the user selection.
 
 ## bidding/item.php (UXREQ#2)
 Required parameters: `artistid`, `merchid`
 
 Optional parameters: `success`, `error`
 
-1. If required parameters are missing, redirect to `index.php?error=1`
-2. Show piece auction number (ANXXX-YYY, see INTRO), `MerchTitle` and `MerchMedium` using ouput of [GENQY#2](#item-information-for-bidding-genqy2)
-3. Show list of bids using ouput of [GENQY#6](#check-bids-for-merch-genqy6)
+1. If the required parameters are missing, redirect to `index.php?error=1`
+2. **Show the piece** auction number (ANXXX-YYY, see INTRO), `MerchTitle` and `MerchMedium` using output of [GENQY#2](#item-information-for-bidding-genqy2)
+3. **Show list of bids** using the ing output of [GENQY#6](#check-bids-for-merch-genqy6)
 4. If [GENQY#2](#item-information-for-bidding-genqy2) fails, redirect to `index.php?error=1`
 5. If parameter `error=1` is provided, show [INFO#2](#invalid-submission-info2)
 6. If parameter `error=2` is provided, show [INFO#3](#invalid-bidder-info3)
 7. If parameter `error=3` is provided, show [INFO#4](#failed-submission-info4)
 7. If parameter `error=4` is provided, show [INFO#9](#bidder-bid-twice-in-a-row-info9)
 8. If parameter `success=1` is provided, show [INFO#5](#successful-submission-info5)
-9. Show input fields for submitting, including name, bidder number, bid amount (default bid amount is current bid + 1, or `MerchMinBid` if there are no bids)
-10. Add back button to redirect to `index.php`
-11. Add submit button to redirect to `submit.php?artistid=AID&merchid=MID`, where `AID` is `artistid` parameter and `MID` is the `merchid` parameter, values of the input fields should also be passed over to submit.php, see BidderReg implement for implementation details.
+9. **Show input fields for submitting**, including name, bidder number, bid amount (default bid amount is current bid + 1, or `MerchMinBid` if there are no bids)
+10. **Add back button** to redirect to `index.php`
+11. **Add submit button** to redirect to `submit.php?artistid=AID&merchid=MID`, where `AID` is `artistid` parameter and `MID` is the `merchid` parameter, values of the input fields should also be passed over to submit.php, see BidderReg implement for implementation details.
 12. Submit button has the following requirements:
-- All input must be populated prior to submission
-- Bid amount must be a whole positive non-zero number, i.e. regex: `[1-9][0-9]*`
-- Bidder number is not equal to to bidder number on the last bid
-13. If `MerchSold` = 1, disable all fields and the submit button and show [INFO#6](#piece-has-been-sold-info6)
-14. If the bid count is equal or greater than `AuctionCutoff`, disable all fields and the submit button and show [INFO#7](#piece-is-going-to-auction-info7)
-15. If `AuctionEnd` = 1, disable all fields and the submit button and show [INFO#8](#auction-is-over-info8)
+- **All input must be populated prior to submission**
+- **Bid amount must be a whole positive non-zero number**, i.e. regex: `[1-9][0-9]*`
+- **Bid amount must be larger than last bid**
+13. If `MerchSold` = 1, hid all bidding input and the submit button and show [INFO#6](#piece-has-been-sold-info6)
+14. If the bid count is equal or greater than `AuctionCutoff`, hide all bidding input and the submit button and show [INFO#7](#piece-is-going-to-auction-info7)
+15. If `AuctionEnd` = 1, hide all bidding input and the submit button and show [INFO#8](#auction-is-over-info8)
 16. If multiple scenarios occur, all applicable informational messages will be displayed at the same time
 
 ## bidding/submit.php (UXREQ#3)
