@@ -114,7 +114,7 @@ Replace `$artistid` with the ArtistId
 
 Replace `$merchid` with the MerchId
 
-    SELECT `bidderno`,`value` FROM `bids` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid ORDER BY `value`;
+    SELECT `name`,`value` FROM `bids` WHERE `ArtistID` = $artistid AND `MerchID` = $merchid ORDER BY `value`;
 
 # Info Output (INFO)
 ## Failed to show item (INFO#1)
