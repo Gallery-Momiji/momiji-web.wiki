@@ -94,7 +94,7 @@ Replace `$bidvalue` with the bid value
 ## Check if bidder exists (GENQY#4)
 Replace `$biddernumber` with the bidder number
 
-    SELECT `bidderno` FROM `bidders` WHERE `bidderno` == $biddernumber;
+    SELECT `bidderno` FROM `bidders` WHERE `bidderno` = $biddernumber;
 
 ## Submit bid (GENQY#5)
 Replace `$name` with the bidder name
